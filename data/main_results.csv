@@ -1,0 +1,6 @@
+Strategy,Early out of 10,Late out of 10,Motion only out of 20,No shift out of 10,All out of 30
+native,8,8,16,10,26
+oracle,7,9,16,9,25
+fixed13,7,8,15,9,24
+fixed20,7,7,14,10,24
+rgb,7,7,14,10,24

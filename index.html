@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Watch four matched robot replays and explore 30 paired trials of visual and fixed-time replanning with frozen SmolVLA.">
+<title>When to Replan? · CUHK-Shenzhen</title>
+<link rel="stylesheet" href="style.css">
+<script src="project.js" defer></script>
+<script src="dataset.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#replays">Skip to replays</a>
+<header>
+  <div class="wrap bar">
+    <a class="identity" href="#top"><span class="crest"><img src="assets/crest.png" alt=""></span><span>The Chinese University<br>of Hong Kong, Shenzhen</span></a>
+    <nav aria-label="Main"><a href="#replays">Replays</a><a href="#results">Results</a><a href="#method">Method</a>
+    <a href="poster.pdf" class="poster" target="_blank" rel="noopener"><i data-icon="FileText"></i>Poster<span> PDF</span><i data-icon="ArrowUpRight"></i></a></nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <div class="hero">
+    <h1>When to <em>Replan?</em></h1>
+    <p>A Paired Study of Event-Triggered vs Clock-Triggered Refresh for a Frozen VLA</p>
+    <div id="authors" hidden></div>
+    <div class="course">CSC 5051 <b>·</b> Natural Language Processing <b>·</b> Fall 2026 <b>·</b> Track C7</div>
+  </div>
+  <section class="stage" id="replays" aria-labelledby="replay-title">
+    <div class="theater">
+      <div class="player" id="player">
+        <div class="screen">
+          <video muted playsinline preload="metadata" aria-describedby="explain" aria-label="Matched robot replays"></video>
+          <div class="labels" aria-hidden="true"><span id="leftName"></span><span id="rightName"></span></div>
+          <button class="overlay" aria-label="Play replay"><span><i data-icon="Play"></i></span></button>
+        </div>
+        <div class="controls">
+          <button id="toggle" aria-label="Play"><i data-icon="Play"></i></button>
+          <span id="stamp">0:00 / 0:14</span>
+          <input type="range" id="seek" min="0" max="14" step="0.05" value="0" aria-label="Replay position in seconds">
+          <button id="annotations" aria-label="Show original step labels" aria-pressed="false" title="Show original step labels"><i data-icon="Captions"></i></button>
+          <button id="speed" aria-label="Change playback speed" title="Change playback speed">1×</button>
+          <button id="expand" aria-label="Full screen" title="Full screen"><i data-icon="Maximize"></i></button>
+        </div>
+        <p id="problem" hidden>Playback unavailable. <a id="fallback">Open the original video</a></p>
+      </div>
+      <div class="recap" aria-live="polite"><div id="outcome"></div><p id="explain"></p></div>
+    </div>
+    <aside>
+      <div class="listheading"><h2 id="replay-title">Paired replays</h2><button id="all"><i data-icon="ListVideo"></i> Play all</button></div>
+      <div id="choices" role="group" aria-label="Choose a comparison"></div>
+      <p class="note">These replays come from a separate 19-start benchmark. In each scene, the bowl moves 2 cm at step 10.</p>
+      <a class="textlink" id="original" download><i data-icon="Download"></i> Download annotated replay</a>
+    </aside>
+    <noscript>Enable JavaScript for replay controls or open the MP4 files in the videos folder.</noscript>
+  </section>
+</div>
+<section class="results" id="results" aria-labelledby="results-title">
+  <div class="wrap">
+    <div class="eyebrow">Main experiment</div>
+    <h2 id="results-title">Both triggers succeeded in 24 of 30 trials.</h2>
+    <p class="lead">The visual trigger detected all 20 shifts. It beat the clock on one trial and lost on another. The native policy, which waited for its action queue to empty, succeeded in 26 trials.</p>
+    <div class="evidence">
+      <div>
+        <h3>Paired outcomes</h3>
+        <p>Each column tracks one starting position across three conditions.</p>
+        <div id="matrix" role="group" aria-label="Outcomes for RGB and Fixed13 by start and condition"></div>
+        <div class="legend"><span><b class="both">✓</b>Both pass</span><span><b class="neither">×</b>Both fail</span><span><b class="rgb">R</b>RGB only</span><span><b class="fixed">F</b>Fixed13 only</span></div>
+        <div class="detail" id="detail" aria-live="polite">Select a cell to compare the two runs.</div>
+        <a class="textlink" href="assets/pairs.png" target="_blank" rel="noopener">View poster figure <i data-icon="ArrowUpRight"></i></a>
+      </div>
+      <div>
+        <h3>Success by condition</h3>
+        <p>Ten starts per condition, with a limit of 280 steps.</p>
+        <table aria-label="Successful trials for each strategy">
+          <thead><tr><th>Strategy</th><th>Early</th><th>Late</th><th>No shift</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><th>Native</th><td>8</td><td>8</td><td>10</td><td>26/30</td></tr>
+            <tr><th>Oracle</th><td>7</td><td>9</td><td>9</td><td>25/30</td></tr>
+            <tr><th>Fixed20</th><td>7</td><td>7</td><td>10</td><td>24/30</td></tr>
+            <tr class="clockrow"><th>Fixed13</th><td>7</td><td>8</td><td>9</td><td>24/30</td></tr>
+            <tr class="rgbrow"><th>RGB</th><td>7</td><td>7</td><td>10</td><td>24/30</td></tr>
+          </tbody>
+        </table>
+        <p>With the bowl still, RGB used a median of <strong>2 policy calls</strong> per trial and Fixed13 used <strong>3</strong>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="wrap method" id="method" aria-labelledby="method-title">
+  <div class="eyebrow">Method</div>
+  <h2 id="method-title">One chance to interrupt a 50-action plan</h2>
+  <p class="lead">A frozen SmolVLA policy picks up a black bowl and places it on a plate in LIBERO Spatial. We run all five strategies from the same ten starts, moving the bowl at step 6, at step 18, or leaving it still.</p>
+  <a class="diagram" href="assets/method.png" target="_blank" rel="noopener" aria-label="Open the full method diagram">
+    <img src="assets/method.png" alt="SmolVLA plans 50 actions. A visual or clock trigger can discard the remaining queue and request a new plan from the current observation.">
+    <span class="mobile-steps" aria-hidden="true"><span><img src="assets/method.png" alt=""></span><span><img src="assets/method.png" alt=""></span><span><img src="assets/method.png" alt=""></span></span>
+  </a>
+  <div class="rules">
+    <div><h3><i data-icon="ScanEye"></i>Event trigger</h3><p>RGB replans when the detector first sees a jump in bowl position. It fired one step after every shift and once in ten static trials.</p></div>
+    <div><h3><i data-icon="Clock3"></i>Clock trigger</h3><p>Fixed13 and Fixed20 interrupt the plan at step 13 or 20, even if the bowl stays still. We chose Fixed13 as the main comparison before the paired study.</p></div>
+    <div><h3><i data-icon="LockKeyhole"></i>Reference policies</h3><p>Native uses every queued action before asking for more. Oracle refreshes at the scheduled perturbation step. All five policies share the same frozen weights.</p></div>
+  </div>
+  <div class="limits">
+    <h3>Limitations</h3><p>Ten shared starts and one shift direction in simulation limit how far we can generalize. Equal totals do not establish equivalence. The detector is scene-specific, and policy calls do not measure end-to-end latency.</p>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">
+  <div class="links"><h3>Project files</h3>
+    <a href="poster.pdf" target="_blank" rel="noopener">Poster PDF</a>
+    <a href="data/episodes_main.csv" download>Main trials CSV</a>
+    <a href="data/episodes_branch_cases.csv" download>Replay data CSV</a>
+    <a href="data/main_results.csv" download>Results CSV</a>
+    <a id="code" hidden>Code</a><a id="report" hidden>Report</a>
+  </div>
+  <div class="links"><h3>References</h3>
+    <a href="https://arxiv.org/abs/2506.01844" target="_blank" rel="noopener">Shukor et al. (2025), SmolVLA ↗</a>
+    <a href="https://arxiv.org/abs/2306.03310" target="_blank" rel="noopener">Liu et al. (2023), LIBERO ↗</a>
+  </div>
+  <div class="end"><span>CUHK-Shenzhen &nbsp; / &nbsp; CSC 5051 &nbsp; / &nbsp; C7</span><a href="#top">Back to top <i data-icon="ArrowUp"></i></a></div>
+</div></footer>
+</body>
+</html>
